@@ -251,6 +251,22 @@ footer{background:#0b0b0b;border-top:1px solid var(--line);padding:56px 0 100px}
   .lb .nx{left:8px}.lb .pv{right:8px}
   .foot{grid-template-columns:1fr}
 }
+/* promo popup */
+.promo{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+.promo.open{opacity:1;visibility:visible}
+.promo-box{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 40px);overflow:auto;background:var(--bg2);border:1px solid var(--gold);border-radius:4px;padding:44px 30px 30px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.6);transform:translateY(20px) scale(.97);transition:transform .4s var(--ease)}
+.promo.open .promo-box{transform:none}
+.promo-x{position:absolute;top:8px;left:8px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;transition:color .2s}
+.promo-x:hover{color:var(--gold)}
+.promo-price{font-size:clamp(24px,6vw,30px);font-weight:800;line-height:1.25;margin-bottom:22px}
+.promo-price b{color:var(--gold);font-size:1.5em}
+.promo-sep{height:1px;background:var(--line);margin:0 auto 22px;width:60%}
+.promo-gift{font-size:18px;font-weight:800;margin-bottom:10px}
+.promo-gift span{color:var(--gold)}
+.promo-box p{color:var(--muted);font-size:17px;line-height:1.6;margin-bottom:24px}
+.promo-box p b{color:var(--text)}
+.promo-box .btn{width:100%}
+.promo-skip{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:500 15px 'Heebo',sans-serif;cursor:pointer;text-decoration:underline;padding:8px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -446,6 +462,18 @@ footer{background:#0b0b0b;border-top:1px solid var(--line);padding:56px 0 100px}
   <img id="lb-img" alt="">
 </div>
 
+<div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-t" hidden>
+  <div class="promo-box">
+    <button class="promo-x" id="promo-x" aria-label="סגירה">×</button>
+    <div class="promo-price" id="promo-t">תספורת גברים <b>50₪</b></div>
+    <div class="promo-sep"></div>
+    <div class="promo-gift">🎁 מבצע לנשים יקרות <span>ממני אליכן</span></div>
+    <p><b>3 לקוחות ראשונות</b> שמגיעות דרך האתר מקבלות <b>החלקה אורגנית משקמת ב־350₪</b></p>
+    <a class="btn btn-wa" id="promo-wa" target="_blank" rel="noopener" href="#contact">לתיאום בוואטסאפ</a>
+    <button class="promo-skip" id="promo-skip">אולי בפעם אחרת</button>
+  </div>
+</div>
+
 <script>
 /* ============ תוכן ניתן לעריכה — Site data ============ */
 const SITE = {
@@ -550,6 +578,24 @@ if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   rv.forEach(el => io.observe(el));
 } else rv.forEach(el => el.classList.add("in"));
+/* ============ חלון מבצע ============ */
+(function(){
+  const promo = $("promo"); let last = null;
+  if (!promo) return;
+  try { if (sessionStorage.getItem("promoSeen")) return; } catch(e){}
+  $("promo-wa").href = "https://wa.me/" + B.phoneIntl + "?text=" + encodeURIComponent("היי שמואל, הגעתי דרך האתר ואשמח לפרטים על מבצע ההחלקה האורגנית.");
+  function close(){ promo.classList.remove("open"); document.body.style.overflow = ""; try { sessionStorage.setItem("promoSeen","1"); } catch(e){} setTimeout(() => promo.hidden = true, 400); if (last) last.focus(); }
+  function open(){ last = document.activeElement; promo.hidden = false; document.body.style.overflow = "hidden"; requestAnimationFrame(() => { promo.classList.add("open"); $("promo-x").focus(); }); }
+  $("promo-x").onclick = $("promo-skip").onclick = close;
+  $("promo-wa").addEventListener("click", close);
+  promo.addEventListener("click", e => { if (e.target === promo) close(); });
+  document.addEventListener("keydown", e => {
+    if (promo.hidden) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "Tab") { const f = [...promo.querySelectorAll("button,a")]; const a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && a === f[f.length-1]) { e.preventDefault(); f[0].focus(); } }
+  });
+  setTimeout(open, 700);
+})();
 </script>
 <script data-goatcounter="https://shmuel-barber.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
